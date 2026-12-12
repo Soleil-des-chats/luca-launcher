@@ -22,10 +22,10 @@ use relm4::prelude::*;
 use gtk::prelude::*;
 use adw::prelude::*;
 
-use anime_launcher_sdk::anime_game_core::zzz::prelude::*;
+use anime_launcher_sdk::anime_game_core::petit_planet::prelude::*;
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
-use anime_launcher_sdk::zzz::config::schema::launcher::LauncherStyle;
+use anime_launcher_sdk::petit_planet::config::Config;
+use anime_launcher_sdk::petit_planet::config::schema::launcher::LauncherStyle;
 
 use crate::i18n;
 
@@ -51,7 +51,6 @@ pub enum PreferencesAppMsg {
     UpdateLauncherState,
     RepairGame,
     RemakePrefix,
-    SetTimeoutFix(bool),
 
     Toast {
         title: String,
@@ -166,10 +165,6 @@ impl SimpleAsyncComponent for PreferencesApp {
                 PREFERENCES_WINDOW.as_ref().unwrap_unchecked().close();
 
                 sender.output(Self::Output::RemakePrefix);
-            }
-
-            PreferencesAppMsg::SetTimeoutFix(value) => {
-                self.enhancements.emit(EnhancementsAppMsg::SetTimeoutFix(value));
             }
 
             PreferencesAppMsg::Toast { title, description } => unsafe {

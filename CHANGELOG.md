@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added game installation folder and wine prefix folder pickers to Preferences > General
+- Game and prefix folders are now shown directly on the first run paths page
+
+### Fixed
+
+- Default game folder is now `Petit Planet` instead of a leftover name from another game
+- Game folder is now created recursively when its parent folders don't exist
+
 ## [1.9.4] - 2026-11-30
 
 ### Fixed

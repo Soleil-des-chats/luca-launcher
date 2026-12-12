@@ -102,6 +102,34 @@ impl SimpleAsyncComponent for DefaultPathsApp {
                         set_icon_name: Some("folder-symbolic")
                     }
                 },
+
+                adw::ActionRow {
+                    set_title: &i18n!("global-game-installation-folder"),
+                    set_activatable: true,
+
+                    #[watch]
+                    set_subtitle: model.game_global.to_str().unwrap(),
+
+                    connect_activated => DefaultPathsAppMsg::ChoosePath(Folders::GameGlobal),
+
+                    add_prefix = &gtk::Image {
+                        set_icon_name: Some("folder-symbolic")
+                    }
+                },
+
+                adw::ActionRow {
+                    set_title: &i18n!("wine-prefix-folder"),
+                    set_activatable: true,
+
+                    #[watch]
+                    set_subtitle: model.prefix.to_str().unwrap(),
+
+                    connect_activated => DefaultPathsAppMsg::ChoosePath(Folders::Prefix),
+
+                    add_prefix = &gtk::Image {
+                        set_icon_name: Some("folder-symbolic")
+                    }
+                },
             },
 
             add = &adw::PreferencesGroup {
@@ -152,34 +180,6 @@ impl SimpleAsyncComponent for DefaultPathsApp {
                     set_subtitle: model.dxvks.to_str().unwrap(),
 
                     connect_activated => DefaultPathsAppMsg::ChoosePath(Folders::DXVK),
-
-                    add_prefix = &gtk::Image {
-                        set_icon_name: Some("folder-symbolic")
-                    }
-                },
-
-                adw::ActionRow {
-                    set_title: &i18n!("wine-prefix-folder"),
-                    set_activatable: true,
-
-                    #[watch]
-                    set_subtitle: model.prefix.to_str().unwrap(),
-
-                    connect_activated => DefaultPathsAppMsg::ChoosePath(Folders::Prefix),
-
-                    add_prefix = &gtk::Image {
-                        set_icon_name: Some("folder-symbolic")
-                    }
-                },
-
-                adw::ActionRow {
-                    set_title: &i18n!("global-game-installation-folder"),
-                    set_activatable: true,
-
-                    #[watch]
-                    set_subtitle: model.game_global.to_str().unwrap(),
-
-                    connect_activated => DefaultPathsAppMsg::ChoosePath(Folders::GameGlobal),
 
                     add_prefix = &gtk::Image {
                         set_icon_name: Some("folder-symbolic")
@@ -328,8 +328,8 @@ impl SimpleAsyncComponent for DefaultPathsApp {
                             self.runners      = result.join("runners");
                             self.dxvks        = result.join("dxvks");
                             self.prefix       = result.join("prefix");
-                            self.game_global  = result.join(concat!("Zen", "less Z", "one Zero"));
-                            self.game_china   = result.join(concat!("Zen", "less Z", "one Zero"));
+                            self.game_global  = result.join("Petit Planet");
+                            self.game_china   = result.join("Petit Planet");
                             self.components   = result.join("components");
 
                             self.temp.clone_from(&result);

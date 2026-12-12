@@ -1,20 +1,20 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <component type="desktop-application">
-  <id>moe.launcher.sleepy-launcher</id>
-  <name>Sleepy Launcher</name>
-  <summary>Play Zenless Zone Zero on Linux</summary>
-  <summary xml:lang="de">Spielen Sie Zenless Zone Zero auf Linux</summary>
-  <summary xml:lang="ru">Играйте в Zenless Zone Zero на Linux</summary>
-  <summary xml:lang="es">¡Juega a Zenless Zone Zero en Linux</summary>
-  <summary xml:lang="it">Gioca a Zenless Zone Zero su Linux</summary>
-  <summary xml:lang="hu">Játssz Zenless Zone Zero-t Linux-on</summary>
+  <id>moe.launcher.luca-launcher</id>
+  <name>Luca Launcher</name>
+  <summary>Play Petit Planet on Linux</summary>
+  <summary xml:lang="de">Spielen Sie Petit Planet auf Linux</summary>
+  <summary xml:lang="ru">Играйте в Petit Planet на Linux</summary>
+  <summary xml:lang="es">¡Juega a Petit Planet en Linux</summary>
+  <summary xml:lang="it">Gioca a Petit Planet su Linux</summary>
+  <summary xml:lang="hu">Játssz Petit Planet-t Linux-on</summary>
   <description>
-    <p>Sleepy Launcher is an unofficial launcher for Zenless Zone Zero that handles setting up Wine and installing the game on Linux.</p>
-    <p xml:lang="de">Sleepy Launcher ist ein inoffizieller Launcher für Zenless Zone Zero, der die Einrichtung von Wine und die Installation des Spiels unter Linux übernimmt.</p>
-    <p xml:lang="ru">Sleepy Launcher - это неофициальный лаунчер для Zenless Zone Zero, который настраивает Wine и устанавливает игру на Linux.</p>
-    <p xml:lang="es">Sleepy Launcher es un launcher no oficial para Zenless Zone Zero que se encarga de configurar Wine e instalar el juego en Linux.</p>
-    <p xml:lang="it">Sleepy Launcher è un launcher non ufficiale per Zenless Zone Zero che gestisce la configurazione di Wine e l'installazione del gioco su Linux.</p>
-    <p xml:lang="hu">A Sleepy Launcher egy nem hivatalos indítóprogram a Zenless Zone Zero játékhoz, amely kezeli a Wine beállítását és a játék telepítését Linuxon.</p>
+    <p>Luca Launcher is an unofficial launcher for Petit Planet that handles setting up Wine and installing the game on Linux.</p>
+    <p xml:lang="de">Luca Launcher ist ein inoffizieller Launcher für Petit Planet, der die Einrichtung von Wine und die Installation des Spiels unter Linux übernimmt.</p>
+    <p xml:lang="ru">Luca Launcher - это неофициальный лаунчер для Petit Planet, который настраивает Wine и устанавливает игру на Linux.</p>
+    <p xml:lang="es">Luca Launcher es un launcher no oficial para Petit Planet que se encarga de configurar Wine e instalar el juego en Linux.</p>
+    <p xml:lang="it">Luca Launcher è un launcher non ufficiale per Petit Planet che gestisce la configurazione di Wine e l'installazione del gioco su Linux.</p>
+    <p xml:lang="hu">A Luca Launcher egy nem hivatalos indítóprogram a Petit Planet játékhoz, amely kezeli a Wine beállítását és a játék telepítését Linuxon.</p>
   </description>
   <developer id="moe.launcher">
     <name>An Anime Team</name>
@@ -37,7 +37,7 @@
         <caption>Launcher settings (Modern look)</caption>
     </screenshot>
   </screenshots>
-  <launchable type="desktop-id">moe.launcher.sleepy-launcher.desktop</launchable>
+  <launchable type="desktop-id">moe.launcher.luca-launcher.desktop</launchable>
   <url type="homepage">https://launcher.moe/</url>
   <url type="donation">https://opencollective.com/dawn-winery</url>
   <url type="vcs-browser">https://github.com/an-anime-team/sleepy-launcher</url>

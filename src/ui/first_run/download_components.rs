@@ -24,7 +24,7 @@ use adw::prelude::*;
 use anime_launcher_sdk::wincompatlib::prelude::*;
 use anime_launcher_sdk::components::*;
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
+use anime_launcher_sdk::petit_planet::config::Config;
 
 use super::main::FirstRunAppMsg;
 

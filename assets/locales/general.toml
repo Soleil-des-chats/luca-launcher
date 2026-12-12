@@ -1236,3 +1236,11 @@ tr = "Wine araçları"
 uk = "Інструменти Wine"
 vi = "Công cụ Wine"
 zh-cn = "Wine 工具"
+
+[paths]
+en = "Paths"
+fr = "Emplacements"
+
+[game-install-folder]
+en = "Game installation folder"
+fr = "Dossier d'installation du jeu"

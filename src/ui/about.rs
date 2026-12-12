@@ -44,7 +44,7 @@ impl SimpleComponent for AboutDialog {
 
     view! {
         dialog = adw::AboutDialog {
-            set_application_name: "Sleepy Launcher",
+            set_application_name: "Luca Launcher",
             set_application_icon: APP_ID,
 
             set_website: "https://github.com/an-anime-team/sleepy-launcher",
@@ -54,9 +54,14 @@ impl SimpleComponent for AboutDialog {
             set_version: &APP_VERSION_STRING,
 
             set_developers: &[
+                "AbsoluteNia https://github.com/soleil-des-chats",
                 "Nikita Podvirnyi https://github.com/krypt0nn",
                 "@JohnTheCoolingFan https://github.com/JohnTheCoolingFan"
             ],
+
+            add_credit_section: (Some("Luca Launcher"), &[
+                "AbsoluteNia https://github.com/soleil-des-chats"
+            ]),
 
             add_credit_section: (Some("An Anime Team"), &[
                 "Nikita Podvirnyi https://github.com/krypt0nn",

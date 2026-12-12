@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// sleepy-launcher
+// luca-launcher
 // Copyright (C) 2021 - 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 // Copyright (C) 2025 - 2026  @JohnTheCoolingFan <ivan8215145640@gmail.com>
 //
@@ -26,7 +26,7 @@ use gtk::glib::clone;
 use anime_launcher_sdk::wincompatlib::prelude::*;
 
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
+use anime_launcher_sdk::petit_planet::config::Config;
 
 use anime_launcher_sdk::anime_game_core::minreq;
 use anime_launcher_sdk::anime_game_core::installer::downloader::Downloader;
@@ -44,7 +44,7 @@ const NVAPI_REPO: &str = "jp7677/dxvk-nvapi";
 // uses different compression
 fn latest_release_asset(repo: &str, suffix: &str) -> anyhow::Result<String> {
     let response = minreq::get(format!("https://api.github.com/repos/{repo}/releases/latest"))
-        .with_header("User-Agent", "sleepy-launcher")
+        .with_header("User-Agent", "luca-launcher")
         .with_timeout(15)
         .send()?;
 
@@ -282,6 +282,7 @@ pub fn install_dx12(sender: ComponentSender<App>, progress_bar_input: Sender<Pro
                             Some(config.game.wine.builds.join(&wine_config.name)),
                         )
                         .with_prefix(prefix.clone())
+                        .with_arch(WineArch::Win64)
                         .with_loader(WineLoader::Current);
 
                     let system32 = prefix.join("drive_c").join("windows").join("system32");

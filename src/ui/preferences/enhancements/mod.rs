@@ -20,7 +20,7 @@
 use adw::prelude::*;
 
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
+use anime_launcher_sdk::petit_planet::config::Config;
 use anime_launcher_sdk::config::schema_blanks::prelude::*;
 use anime_launcher_sdk::is_available;
 
@@ -42,8 +42,7 @@ pub struct EnhancementsApp {
     gamescope: AsyncController<GamescopeApp>,
     game_page: AsyncController<GamePage>,
     sandbox_page: AsyncController<SandboxPage>,
-    environment_page: AsyncController<EnvironmentPage>,
-    timeout_fix: bool
+    environment_page: AsyncController<EnvironmentPage>
 }
 
 #[derive(Debug)]
@@ -55,7 +54,7 @@ pub enum EnhancementsAppMsg {
     OpenSandboxSettingsPage,
     OpenEnvironmentSettingsPage,
 
-    SetTimeoutFix(bool),
+    AddToSteam,
 
     Toast {
         title: String,
@@ -280,22 +279,14 @@ impl SimpleAsyncComponent for EnhancementsApp {
                 },
 
                 adw::ActionRow {
-                    set_title: &i18n!("timeout-fix"),
-                    set_subtitle: &i18n!("timeout-fix-description"),
+                    set_title: &i18n!("add-to-steam"),
+                    set_subtitle: &i18n!("add-to-steam-description"),
 
-                    add_suffix = &gtk::Switch {
+                    add_suffix = &gtk::Button {
                         set_valign: gtk::Align::Center,
+                        set_label: &i18n!("add-to-steam-button"),
 
-                        #[watch]
-                        set_active: model.timeout_fix,
-
-                        connect_state_notify => |switch| {
-                            if is_ready() && let Ok(mut config) = Config::get() {
-                                config.game.wine.timeout_fix = switch.is_active();
-
-                                Config::update(config);
-                            }
-                        }
+                        connect_clicked => EnhancementsAppMsg::AddToSteam
                     }
                 },
 
@@ -508,9 +499,7 @@ impl SimpleAsyncComponent for EnhancementsApp {
 
             environment_page: EnvironmentPage::builder()
                 .launch(())
-                .forward(sender.input_sender(), std::convert::identity),
-
-            timeout_fix: CONFIG.game.wine.timeout_fix
+                .forward(sender.input_sender(), std::convert::identity)
         };
 
         let game_page = model.game_page.widget();
@@ -584,8 +573,53 @@ impl SimpleAsyncComponent for EnhancementsApp {
                     .push_subpage(self.environment_page.widget());
             },
 
-            EnhancementsAppMsg::SetTimeoutFix(value) => {
-                self.timeout_fix = value;
+            EnhancementsAppMsg::AddToSteam => {
+                let sender = sender.clone();
+
+                std::thread::spawn(move || {
+                    let result = Config::get()
+                        .map_err(|err| anyhow::anyhow!("{err}"))
+                        .and_then(|_| {
+                            // Add the launcher itself. It starts the game
+                            // through the proton script on its own
+                            let exe = std::env::var_os("APPIMAGE")
+                                .map(std::path::PathBuf::from)
+                                .filter(|path| path.is_file())
+                                .map_or_else(std::env::current_exe, Ok)?;
+
+                            let start_dir = exe.parent()
+                                .map(|path| path.to_path_buf())
+                                .unwrap_or_default();
+
+                            anime_launcher_sdk::steam::add_non_steam_game(
+                                "Luca Launcher",
+                                &exe,
+                                &start_dir,
+                                "--run-game"
+                            )
+                        });
+
+                    match result {
+                        Ok(0) => sender.input(EnhancementsAppMsg::Toast {
+                            title: i18n!("steam-shortcut-exists"),
+                            description: None
+                        }),
+
+                        Ok(_) => sender.input(EnhancementsAppMsg::Toast {
+                            title: i18n!("steam-shortcut-added"),
+                            description: Some(i18n!("steam-shortcut-added-description"))
+                        }),
+
+                        Err(err) => {
+                            tracing::error!("Failed to add the launcher to Steam: {err}");
+
+                            sender.input(EnhancementsAppMsg::Toast {
+                                title: i18n!("steam-shortcut-failed"),
+                                description: Some(err.to_string())
+                            });
+                        }
+                    }
+                });
             }
 
             EnhancementsAppMsg::Toast {

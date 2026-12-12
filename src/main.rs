@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// sleepy-launcher
+// luca-launcher
 // Copyright (C) 2021 - 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 // Copyright (C) 2025 - 2026  @JohnTheCoolingFan <ivan8215145640@gmail.com>
 //
@@ -23,13 +23,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use relm4::prelude::*;
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::{Config, Schema};
-use anime_launcher_sdk::zzz::states::LauncherState;
-use anime_launcher_sdk::zzz::consts::*;
+use anime_launcher_sdk::petit_planet::config::{Config, Schema};
+use anime_launcher_sdk::petit_planet::states::LauncherState;
+use anime_launcher_sdk::petit_planet::consts::*;
 use anime_launcher_sdk::anime_game_core::prelude::*;
-use anime_launcher_sdk::anime_game_core::zzz::prelude::*;
+use anime_launcher_sdk::anime_game_core::petit_planet::prelude::*;
 use anime_launcher_sdk::sessions::SessionsExt;
-use anime_launcher_sdk::zzz::sessions::Sessions;
+use anime_launcher_sdk::petit_planet::sessions::Sessions;
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::filter::*;
 
@@ -41,8 +41,8 @@ pub mod ui;
 use ui::main::*;
 use ui::first_run::main::*;
 
-pub const APP_ID: &str = "moe.launcher.sleepy-launcher";
-pub const APP_RESOURCE_PATH: &str = "/moe/launcher/sleepy-launcher";
+pub const APP_ID: &str = "moe.launcher.luca-launcher";
+pub const APP_RESOURCE_PATH: &str = "/moe/launcher/luca-launcher";
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const APP_DEBUG: bool = cfg!(debug_assertions);
@@ -94,54 +94,54 @@ pub static GAME: LazyLock<Game> = LazyLock::new(|| {
     )
 });
 
-/// Path to launcher folder. Standard is `$HOME/.local/share/sleepy-launcher`
+/// Path to launcher folder. Standard is `$HOME/.local/share/luca-launcher`
 pub static LAUNCHER_FOLDER: LazyLock<PathBuf> =
     LazyLock::new(|| launcher_dir().expect("Failed to get launcher folder"));
 
-/// Path to launcher's cache folder. Standard is `$HOME/.cache/sleepy-launcher`
+/// Path to launcher's cache folder. Standard is `$HOME/.cache/luca-launcher`
 pub static CACHE_FOLDER: LazyLock<PathBuf> =
     LazyLock::new(|| cache_dir().expect("Failed to get launcher's cache folder"));
 
 /// Path to `debug.log` file. Standard is
-/// `$HOME/.local/share/sleepy-launcher/debug.log`
+/// `$HOME/.local/share/luca-launcher/debug.log`
 pub static DEBUG_FILE: LazyLock<PathBuf> = LazyLock::new(|| LAUNCHER_FOLDER.join("debug.log"));
 
 /// Path to `background` file. Standard is
-/// `$HOME/.local/share/sleepy-launcher/background`
+/// `$HOME/.local/share/luca-launcher/background`
 pub static BACKGROUND_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| LAUNCHER_FOLDER.join("background"));
 
 /// Path to `background-overlat` file. Standard is
-/// `$HOME/.local/share/sleepy-launcher/background-overlay`
+/// `$HOME/.local/share/luca-launcher/background-overlay`
 pub static BACKGROUND_OVERLAY_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| LAUNCHER_FOLDER.join("background-overlay"));
 
 /// Path to the processed `background` file. Standard is
-/// `$HOME/.cache/sleepy-launcher/background`
+/// `$HOME/.cache/luca-launcher/background`
 pub static PROCESSED_BACKGROUND_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| CACHE_FOLDER.join("background"));
 
 /// Path to the processed `background-overlay` file. Standard is
-/// `$HOME/.cache/sleepy-launcher/background-overlay`
+/// `$HOME/.cache/luca-launcher/background-overlay`
 pub static PROCESSED_BACKGROUND_OVERLAY_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| CACHE_FOLDER.join("background-overlay"));
 
 /// Path to the processed `background-video` file. Standard is
-/// `$HOME/.cache/sleepy-launcher/background-video`
+/// `$HOME/.cache/luca-launcher/background-video`
 pub static BACKGROUND_VIDEO_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| CACHE_FOLDER.join("background-video"));
 
 /// Path to `.keep-background` file. Used to mark launcher that it shouldn't
 /// update background picture
 ///
-/// Standard is `$HOME/.local/share/sleepy-launcher/.keep-background`
+/// Standard is `$HOME/.local/share/luca-launcher/.keep-background`
 pub static KEEP_BACKGROUND_FILE: LazyLock<PathBuf> =
     LazyLock::new(|| LAUNCHER_FOLDER.join(".keep-background"));
 
 /// Path to `.first-run` file. Used to mark launcher that it should run FirstRun
 /// window
 ///
-/// Standard is `$HOME/.local/share/sleepy-launcher/.first-run`
+/// Standard is `$HOME/.local/share/luca-launcher/.first-run`
 pub static FIRST_RUN_FILE: LazyLock<PathBuf> = LazyLock::new(|| LAUNCHER_FOLDER.join(".first-run"));
 
 /// Global app's css
@@ -215,10 +215,10 @@ static GLOBAL_CSS: LazyLock<String> = LazyLock::new(|| {
 fn print_help() {
     println!(
         r#"
-Sleepy Launcher {APP_VERSION}
+Luca Launcher {APP_VERSION}
 
 Usage:
-  sleepy-launcher [OPTION...]
+  luca-launcher [OPTION...]
 
 Options:
   -h, --help            Show this help message and exit
@@ -238,6 +238,10 @@ GTK options are supported as well. Use --help-all to list them.
 fn main() -> anyhow::Result<()> {
     // Load launcher's translations before any of them is used
     i18n::init();
+
+    std::thread::spawn(|| {
+        let _ = anime_launcher_sdk::components::wine::builtin_groups();
+    });
 
     // Setup custom panic handler
     human_panic::setup_panic!(human_panic::metadata!());
@@ -390,8 +394,8 @@ fn main() -> anyhow::Result<()> {
     relm4::set_global_css(&GLOBAL_CSS);
 
     // Set application's title
-    gtk::glib::set_application_name("Sleepy Launcher");
-    gtk::glib::set_program_name(Some("Sleepy Launcher"));
+    gtk::glib::set_application_name("Luca Launcher");
+    gtk::glib::set_program_name(Some("Luca Launcher"));
 
     // Run FirstRun window if .first-run file persist
     if FIRST_RUN_FILE.exists() {
@@ -408,7 +412,7 @@ fn main() -> anyhow::Result<()> {
 
             match state {
                 LauncherState::Launch => {
-                    anime_launcher_sdk::zzz::game::run().expect("Failed to run the game");
+                    anime_launcher_sdk::petit_planet::game::run().expect("Failed to run the game");
 
                     return Ok(());
                 }
@@ -416,7 +420,7 @@ fn main() -> anyhow::Result<()> {
                 LauncherState::GameDiff(VersionDiff::Predownload {
                     ..
                 }) if just_run_game => {
-                    anime_launcher_sdk::zzz::game::run().expect("Failed to run the game");
+                    anime_launcher_sdk::petit_planet::game::run().expect("Failed to run the game");
 
                     return Ok(());
                 }

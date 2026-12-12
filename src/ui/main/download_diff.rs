@@ -40,7 +40,7 @@ pub fn download_diff(
             .to_path_buf();
 
         if !game_path.exists() {
-            if let Err(err) = std::fs::create_dir(&game_path) {
+            if let Err(err) = std::fs::create_dir_all(&game_path) {
                 tracing::error!(?err, "Failed to create game directory");
                 sender.input(AppMsg::Toast {
                     title: i18n!("downloading-failed"),

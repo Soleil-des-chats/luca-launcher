@@ -145,8 +145,9 @@ impl BackgroundSpec {
                 .as_array()
                 .ok_or_else(|| anyhow::anyhow!("Failed to list games in the backgrounds API"))?
                 .iter()
-                .find(|game| match game["game"]["biz"].as_str() {
-                    Some(biz) => biz.starts_with("nap_"),
+                .find(|game| match game["game"]["id"].as_str() {
+                    // Petit Planet: Global / China game ids
+                    Some(id) => id == "viiywh5G2H" || id == "ERYDdvf0w8",
                     _ => false
                 })
                 .ok_or_else(|| anyhow::anyhow!("Failed to find the game in the backgrounds API"))?

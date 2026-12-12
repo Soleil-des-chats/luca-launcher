@@ -220,9 +220,15 @@ impl SimpleAsyncComponent for ProgressBar {
                 | DiffUpdate::InstallerUpdate(InstallerUpdate::UnpackingProgress(curr, total))
                 | DiffUpdate::ApplyingHdiffProgress(curr, total)
                 | DiffUpdate::RemovingOutdatedProgress(curr, total) => {
-                    self.fraction = curr as f64 / total as f64;
+                    // Total can be unknown (0) or smaller than the current
+                    // value if the server reported a wrong size
+                    self.fraction = if total == 0 {
+                        0.0
+                    } else {
+                        (curr as f64 / total as f64).clamp(0.0, 1.0)
+                    };
 
-                    self.downloaded = Some((prettify_bytes(curr), prettify_bytes(total)));
+                    self.downloaded = Some((prettify_bytes(curr), prettify_bytes(total.max(curr))));
                 }
 
                 DiffUpdate::InstallerUpdate(InstallerUpdate::UpdatingPermissionsFinished) => {

@@ -38,9 +38,9 @@ mod import_game;
 
 use anime_launcher_sdk::components::loader::ComponentsLoader;
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
-use anime_launcher_sdk::zzz::config::schema::launcher::LauncherStyle;
-use anime_launcher_sdk::zzz::states::*;
+use anime_launcher_sdk::petit_planet::config::Config;
+use anime_launcher_sdk::petit_planet::config::schema::launcher::LauncherStyle;
+use anime_launcher_sdk::petit_planet::states::*;
 
 use crate::*;
 use crate::ui::components::*;
@@ -54,7 +54,6 @@ relm4::new_stateless_action!(GameFolder, WindowActionGroup, "game_folder");
 relm4::new_stateless_action!(ConfigFile, WindowActionGroup, "config_file");
 relm4::new_stateless_action!(DebugFile, WindowActionGroup, "debug_file");
 
-relm4::new_stateless_action!(SignalSearchUrl, WindowActionGroup, "signal_search_url");
 
 relm4::new_stateless_action!(About, WindowActionGroup, "about");
 
@@ -120,7 +119,6 @@ pub enum AppMsg {
     HideWindow,
     ShowWindow,
 
-    SuggestTimeoutFix,
 
     Toast {
         title: String,
@@ -141,10 +139,6 @@ impl SimpleComponent for App {
                 &i18n!("game-folder") => GameFolder,
                 &i18n!("config-file") => ConfigFile,
                 &i18n!("debug-file") => DebugFile,
-            },
-
-            section! {
-                &i18n!("signal-search-url") => SignalSearchUrl
             },
 
             section! {
@@ -237,7 +231,7 @@ impl SimpleComponent for App {
                             set_title_widget = &adw::WindowTitle {
                                 #[watch]
                                 set_title: match model.style {
-                                    LauncherStyle::Modern => "Sleepy Launcher",
+                                    LauncherStyle::Modern => "Luca Launcher",
                                     LauncherStyle::Classic => ""
                                 }
                             },
@@ -280,7 +274,7 @@ impl SimpleComponent for App {
                                 },
 
                                 gtk::Label {
-                                    set_label: "Sleepy Launcher",
+                                    set_label: "Luca Launcher",
                                     set_margin_top: 32,
                                     add_css_class: "title-1"
                                 }
@@ -560,7 +554,7 @@ impl SimpleComponent for App {
                                                 let result = std::process::Command::new("pkill")
                                                     .arg("-f") // full text search
                                                     .arg("-i") // case-insensitive
-                                                    .arg("ZenlessZoneZero")
+                                                    .arg("PetitPlanet")
                                                     .spawn();
 
                                                 if let Err(err) = result {
@@ -836,107 +830,6 @@ impl SimpleComponent for App {
 
                     tracing::error!("Failed to open debug file: {err}");
                 }
-            }
-        )));
-
-        group.add_action::<SignalSearchUrl>(RelmAction::new_stateless(clone!(
-            #[strong]
-            sender,
-            move |_| {
-                std::thread::spawn(clone!(
-                    #[strong]
-                    sender,
-                    move || {
-                        let config = Config::get().unwrap_or_else(|_| CONFIG.clone());
-
-                        let web_cache = config
-                            .game
-                            .path
-                            .for_edition(&config.launcher.edition)
-                            .join(config.launcher.edition.data_folder())
-                            .join("webCaches");
-
-                        // Find newest cache folder
-                        let mut web_cache_id = None;
-
-                        if let Ok(entries) = web_cache.read_dir() {
-                            for entry in entries.flatten() {
-                                if entry.path().is_dir()
-                                    && entry
-                                        .file_name()
-                                        .to_string_lossy()
-                                        .trim_matches(|c| "0123456789.".contains(c))
-                                        .is_empty()
-                                    && Some(entry.file_name()) > web_cache_id
-                                {
-                                    web_cache_id = Some(entry.file_name());
-                                }
-                            }
-                        }
-
-                        if let Some(web_cache_id) = web_cache_id {
-                            let web_cache =
-                                web_cache.join(web_cache_id).join("Cache/Cache_Data/data_2");
-
-                            match std::fs::read(web_cache) {
-                                Ok(web_cache) => {
-                                    let web_cache = String::from_utf8_lossy(&web_cache);
-
-                                    // https://public-operation.[ho-yo-ver-se].com/common/gacha_record/getGachaLog?......
-                                    if let Some(url) = web_cache
-                                        .split("1/0/")
-                                        .filter(|line| {
-                                            line.starts_with("https://")
-                                                && line.contains("getGachaLog")
-                                        })
-                                        .last()
-                                        .map(|url| url.trim_end_matches('\0'))
-                                    {
-                                        if let Err(err) = open::that(url) {
-                                            tracing::error!(
-                                                "Failed to open Signal Search URL: {err}"
-                                            );
-
-                                            sender.input(AppMsg::Toast {
-                                                title: i18n!("signal-search-url-opening-error"),
-                                                description: Some(err.to_string())
-                                            });
-                                        }
-                                    }
-                                    else {
-                                        tracing::error!("Couldn't find wishes URL: no url found");
-
-                                        sender.input(AppMsg::Toast {
-                                            title: i18n!("signal-search-url-search-failed"),
-                                            description: None
-                                        });
-                                    }
-                                }
-
-                                Err(err) => {
-                                    tracing::error!(
-                                        "Couldn't find wishes URL: failed to open cache file: {err}"
-                                    );
-
-                                    sender.input(AppMsg::Toast {
-                                        title: i18n!("signal-search-url-search-failed"),
-                                        description: Some(err.to_string())
-                                    });
-                                }
-                            }
-                        }
-                        else {
-                            tracing::error!(
-                                "Couldn't find Signal Search URL: cache file doesn't exist"
-                            );
-
-                            sender.input(AppMsg::Toast {
-                                title: i18n!("signal-search-url-search-failed"),
-                                description: None
-                            });
-                        }
-                    }
-                ));
             }
         )));
 
@@ -1378,8 +1271,6 @@ impl SimpleComponent for App {
                 MAIN_WINDOW.as_ref().unwrap_unchecked().present();
             },
 
-            AppMsg::SuggestTimeoutFix => self.suggest_timeout_fix(),
-
             AppMsg::Toast {
                 title,
                 description
@@ -1389,42 +1280,6 @@ impl SimpleComponent for App {
 }
 
 impl App {
-    pub fn suggest_timeout_fix(&self) {
-        #[allow(static_mut_refs)]
-        let Some(window) = (unsafe { MAIN_WINDOW.as_ref() })
-        else {
-            return;
-        };
-
-        let dialog = adw::MessageDialog::new(
-            Some(window),
-            Some(&i18n!("timeout-fix-detected")),
-            Some(&i18n!("timeout-fix-detected-description"))
-        );
-
-        dialog.add_response("ignore", &i18n!("close"));
-        dialog.add_response("enable", &i18n!("enable"));
-
-        dialog.set_response_appearance("enable", adw::ResponseAppearance::Suggested);
-
-        dialog.connect_response(Some("enable"), |_, _| {
-            if let Ok(mut config) = Config::get() {
-                config.game.wine.timeout_fix = true;
-
-                Config::update(config);
-            }
-
-            #[allow(static_mut_refs)]
-            unsafe {
-                if let Some(prefs) = PREFERENCES_WINDOW.as_ref() {
-                    prefs.emit(PreferencesAppMsg::SetTimeoutFix(true));
-                }
-            }
-        });
-
-        dialog.present();
-    }
-
     pub fn toast<T: AsRef<str>>(&mut self, title: T, description: Option<T>) {
         let toast = adw::Toast::new(title.as_ref());
 

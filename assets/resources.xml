@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/moe/launcher/sleepy-launcher">
+  <gresource prefix="/moe/launcher/luca-launcher">
     <file preprocess="xml-stripblanks">images/modern.svg</file>
     <file preprocess="xml-stripblanks">images/classic.svg</file>
   </gresource>
 
-  <gresource prefix="/moe/launcher/sleepy-launcher/icons/scalable/apps">
-    <file alias="moe.launcher.sleepy-launcher.png">images/icon.png</file>
+  <gresource prefix="/moe/launcher/luca-launcher/icons/scalable/apps">
+    <file alias="moe.launcher.luca-launcher.png">images/icon.png</file>
   </gresource>
 
-  <gresource prefix="/moe/launcher/sleepy-launcher/icons/scalable/actions">
+  <gresource prefix="/moe/launcher/luca-launcher/icons/scalable/actions">
     <!-- Standard icons -->
 
     <file preprocess="xml-stripblanks" alias="document-save-symbolic.svg">images/icons/document-save-symbolic.svg</file>

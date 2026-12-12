@@ -17,17 +17,19 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+use std::path::{Path, PathBuf};
+
 use gtk::prelude::*;
 use adw::prelude::*;
 
 use anime_launcher_sdk::wincompatlib::prelude::*;
 
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
-use anime_launcher_sdk::zzz::config::schema::prelude::*;
+use anime_launcher_sdk::petit_planet::config::Config;
+use anime_launcher_sdk::petit_planet::config::schema::prelude::*;
 
-use anime_launcher_sdk::anime_game_core::zzz::consts::GameEdition;
-use anime_launcher_sdk::zzz::env_emulation::Environment;
+use anime_launcher_sdk::anime_game_core::petit_planet::consts::GameEdition;
+use anime_launcher_sdk::petit_planet::env_emulation::Environment;
 
 pub mod components;
 
@@ -39,10 +41,30 @@ use crate::*;
 
 use super::main::PreferencesAppMsg;
 
+/// xdg-document-portal fuse mounts look present but vanish when the portal
+/// closes, so a game or prefix placed there would silently break.
+fn is_portal_path(path: &Path) -> bool {
+    let canonical = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+
+    [path, canonical.as_path()].into_iter().any(|p| {
+        let s = p.to_string_lossy();
+
+        s.starts_with("/run/user/") && s.contains("/doc/")
+    })
+}
+
+fn is_dir_empty(path: &Path) -> bool {
+    std::fs::read_dir(path)
+        .map(|mut dir| dir.next().is_none())
+        .unwrap_or(true)
+}
+
 pub struct GeneralApp {
     components_page: AsyncController<ComponentsPage>,
 
     game_diff: Option<VersionDiff>,
+    game_path: PathBuf,
+    prefix_path: PathBuf,
     style: LauncherStyle,
     use_video_background: bool,
     background_index: u8,
@@ -60,6 +82,11 @@ pub enum GeneralAppMsg {
 
     RepairGame,
     RemakePrefix,
+
+    /// Re-read game and prefix folders from the config
+    RefreshPaths,
+    ChooseGameFolder,
+    ChoosePrefixFolder,
 
     OpenMainPage,
     OpenComponentsPage,
@@ -239,6 +266,7 @@ impl SimpleAsyncComponent for GeneralApp {
                                 Config::update(config);
 
                                 sender.output(PreferencesAppMsg::UpdateLauncherState);
+                                sender.input(GeneralAppMsg::RefreshPaths);
                             }
                         }
                     }
@@ -291,6 +319,38 @@ impl SimpleAsyncComponent for GeneralApp {
                         add_css_class: "destructive-action",
 
                         connect_clicked => GeneralAppMsg::RemakePrefix
+                    }
+                }
+            },
+
+            add = &adw::PreferencesGroup {
+                set_title: &i18n!("paths"),
+
+                adw::ActionRow {
+                    set_title: &i18n!("game-install-folder"),
+                    set_activatable: true,
+
+                    #[watch]
+                    set_subtitle: &model.game_path.to_string_lossy(),
+
+                    connect_activated => GeneralAppMsg::ChooseGameFolder,
+
+                    add_prefix = &gtk::Image {
+                        set_icon_name: Some("folder-symbolic")
+                    }
+                },
+
+                adw::ActionRow {
+                    set_title: &i18n!("wine-prefix-folder"),
+                    set_activatable: true,
+
+                    #[watch]
+                    set_subtitle: &model.prefix_path.to_string_lossy(),
+
+                    connect_activated => GeneralAppMsg::ChoosePrefixFolder,
+
+                    add_prefix = &gtk::Image {
+                        set_icon_name: Some("folder-symbolic")
                     }
                 }
             },
@@ -475,12 +535,18 @@ impl SimpleAsyncComponent for GeneralApp {
     ) -> AsyncComponentParts<Self> {
         tracing::info!("Initializing general settings");
 
+        let initial_config = Config::get().unwrap_or_else(|_| CONFIG.clone());
+
         let model = Self {
             components_page: ComponentsPage::builder()
                 .launch(())
                 .forward(sender.input_sender(), std::convert::identity),
 
             game_diff: None,
+            game_path: initial_config.game.path
+                .for_edition(&initial_config.launcher.edition)
+                .to_path_buf(),
+            prefix_path: initial_config.game.wine.prefix.clone(),
             style: CONFIG.launcher.style,
             use_video_background: CONFIG.launcher.video_background,
             background_index: CONFIG.launcher.background_index,
@@ -520,6 +586,113 @@ impl SimpleAsyncComponent for GeneralApp {
 
             GeneralAppMsg::RemakePrefix => {
                 sender.output(Self::Output::RemakePrefix).unwrap();
+            }
+
+            GeneralAppMsg::RefreshPaths => {
+                let config = Config::get().unwrap_or_else(|_| CONFIG.clone());
+
+                self.game_path = config.game.path
+                    .for_edition(&config.launcher.edition)
+                    .to_path_buf();
+
+                self.prefix_path = config.game.wine.prefix.clone();
+            }
+
+            #[allow(unused_must_use)]
+            GeneralAppMsg::ChooseGameFolder => {
+                let result = rfd::AsyncFileDialog::new()
+                    .set_title(i18n!("game-install-folder"))
+                    .set_directory(&self.game_path)
+                    .pick_folder().await;
+
+                let Some(result) = result else {
+                    return;
+                };
+
+                let path = result.path().to_path_buf();
+
+                if is_portal_path(&path) {
+                    sender.input(GeneralAppMsg::Toast {
+                        title: i18n!("import-game-path-runtime"),
+                        description: None
+                    });
+
+                    return;
+                }
+
+                match Config::get() {
+                    Ok(mut config) => {
+                        match config.launcher.edition {
+                            GameEdition::Global => config.game.path.global = path.clone(),
+                            GameEdition::China => config.game.path.china = path.clone()
+                        }
+
+                        Config::update(config);
+
+                        self.game_path = path;
+
+                        // Main window will check whether the game is installed
+                        // there and propose to download it if it's not
+                        sender.output(Self::Output::UpdateLauncherState);
+                    }
+
+                    Err(err) => {
+                        sender.input(GeneralAppMsg::Toast {
+                            title: i18n!("config-update-error"),
+                            description: Some(err.to_string())
+                        });
+                    }
+                }
+            }
+
+            #[allow(unused_must_use)]
+            GeneralAppMsg::ChoosePrefixFolder => {
+                let result = rfd::AsyncFileDialog::new()
+                    .set_title(i18n!("wine-prefix-folder"))
+                    .set_directory(&self.prefix_path)
+                    .pick_folder().await;
+
+                let Some(result) = result else {
+                    return;
+                };
+
+                let mut path = result.path().to_path_buf();
+
+                if is_portal_path(&path) {
+                    sender.input(GeneralAppMsg::Toast {
+                        title: i18n!("import-game-path-runtime"),
+                        description: None
+                    });
+
+                    return;
+                }
+
+                // "Remake prefix" deletes the whole prefix folder, so never
+                // use a non-empty folder that isn't already a wine prefix
+                if !path.join("drive_c").exists() && !is_dir_empty(&path) {
+                    path = path.join("prefix");
+                }
+
+                match Config::get() {
+                    Ok(mut config) => {
+                        config.game.wine.prefix = path.clone();
+
+                        Config::update(config);
+
+                        self.prefix_path = path;
+
+                        // Main window will propose to create the prefix
+                        // if it doesn't exist in the new folder
+                        sender.output(Self::Output::UpdateLauncherState);
+                    }
+
+                    Err(err) => {
+                        sender.input(GeneralAppMsg::Toast {
+                            title: i18n!("config-update-error"),
+                            description: Some(err.to_string())
+                        });
+                    }
+                }
             }
 
             GeneralAppMsg::OpenMainPage => unsafe {

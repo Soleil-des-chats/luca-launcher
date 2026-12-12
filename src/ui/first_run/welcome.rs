@@ -52,7 +52,7 @@ impl SimpleAsyncComponent for WelcomeApp {
                 },
 
                 gtk::Label {
-                    set_label: "Sleepy Launcher",
+                    set_label: "Luca Launcher",
                     set_margin_top: 32,
                     add_css_class: "title-1"
                 },

@@ -23,7 +23,7 @@ use gtk::glib::clone;
 use anime_launcher_sdk::wincompatlib::prelude::*;
 
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
+use anime_launcher_sdk::petit_planet::config::Config;
 
 use anime_launcher_sdk::components::dxvk::Version;
 
@@ -50,6 +50,7 @@ pub fn install_dxvk(sender: ComponentSender<App>, progress_bar_input: Sender<Pro
                             Some(config.game.wine.builds.join(&wine_config.name)),
                         )
                         .with_prefix(config.game.wine.prefix)
+                        .with_arch(WineArch::Win64)
                         .with_loader(WineLoader::Current);
 
                     let latest = match Version::latest(components_path) {

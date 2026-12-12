@@ -20,7 +20,7 @@
 use adw::prelude::*;
 
 use anime_launcher_sdk::sessions::SessionsExt;
-use anime_launcher_sdk::zzz::sessions::Sessions;
+use anime_launcher_sdk::petit_planet::sessions::Sessions;
 
 use crate::*;
 

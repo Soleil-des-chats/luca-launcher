@@ -27,10 +27,10 @@ use adw::prelude::*;
 use gtk::glib::clone;
 
 use anime_launcher_sdk::anime_game_core::prelude::*;
-use anime_launcher_sdk::anime_game_core::zzz::prelude::*;
+use anime_launcher_sdk::anime_game_core::petit_planet::prelude::*;
 
 use anime_launcher_sdk::config::ConfigExt;
-use anime_launcher_sdk::zzz::config::Config;
+use anime_launcher_sdk::petit_planet::config::Config;
 
 use super::ComponentGroupMsg;
 use super::progress_bar::ProgressBarMsg;
@@ -190,6 +190,15 @@ impl SimpleAsyncComponent for ComponentVersion {
                                     progress_bar_sender.send(ProgressBarMsg::SetVisible(true));
 
                                     installer.install(download_folder, move |state| {
+                                        // Log failures, so debug.log tells why a download didn't work
+                                        if matches!(
+                                            &state,
+                                            InstallerUpdate::DownloadingError(_) |
+                                            InstallerUpdate::UnpackingError(_)
+                                        ) {
+                                            tracing::error!("Component installation failed: {state:?}");
+                                        }
+
                                         match &state {
                                             InstallerUpdate::UnpackingFinished |
                                             InstallerUpdate::DownloadingError(_) |

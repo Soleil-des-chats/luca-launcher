@@ -391,6 +391,19 @@ impl SimpleAsyncComponent for ComponentsPage {
                     && let Some((version, _)) = self.downloaded_wine_versions.get(index)
                     && config.game.wine.selected.as_ref() != Some(&version.title)
                 {
+                    // Proton builds are launched through their `proton` script, which
+                    // manages its own prefix, so there's no need to touch the launcher's one
+                    if config.game.wine.builds.join(&version.name).join("proton").is_file()
+                    {
+                        config.game.wine.selected = Some(version.name.to_string());
+
+                        Config::update(config);
+
+                        sender.input(ComponentsPageMsg::ResetWineSelection(index));
+
+                        return;
+                    }
+
                     self.selecting_wine_version = true;
 
                     let wine = version
@@ -443,7 +456,7 @@ impl SimpleAsyncComponent for ComponentsPage {
                         _ => Wine::default()
                     };
 
-                    wine = wine.with_prefix(config.game.wine.prefix);
+                    wine = wine.with_prefix(config.game.wine.prefix).with_arch(WineArch::Win64);
 
                     let dxvk_folder = config.game.dxvk.builds.join(&version.name);
 
